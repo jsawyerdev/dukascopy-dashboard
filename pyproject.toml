@@ -1,0 +1,35 @@
+[project]
+name = "dukascopy-dashboard"
+version = "0.1.0"
+description = "24h Dukascopy OHLC feature dashboard, regime detector, and JSON summary for gold, silver, oil and natural gas"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "James Sawyer" }]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "dukascopy-python>=4.0.1",
+    "pandas>=2.2",
+    "numpy>=2.0",
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
+    "pyarrow>=17.0",
+    "pandas-ta-classic>=0.6.52",
+    "nolds>=0.6.3",
+    "hmmlearn>=0.3.3",
+    # smac's random-forest surrogate imports private sklearn.tree/sklearn.utils
+    # APIs that scikit-learn>=1.9 removed; >=1.6.1 is smac's own floor.
+    "scikit-learn>=1.6.1,<1.9",
+    "smac>=2.4.0",
+    "configspace>=1.2.2",
+]
+
+[tool.setuptools.packages.find]
+include = ["dukascopy_dashboard*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]

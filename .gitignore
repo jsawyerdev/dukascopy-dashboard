@@ -1,0 +1,10 @@
+data/*.parquet
+output/*.png
+output/*.csv
+output/*.json
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+*.egg-info/
+smac3_output/
