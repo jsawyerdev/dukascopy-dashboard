@@ -1,5 +1,8 @@
 # dukascopy-dashboard
 
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 A standalone Python pipeline that turns free Dukascopy 1-minute OHLC data for
 gold, silver, WTI crude oil and natural gas into: a persisted, incrementally
 -updated price history; ~20 engineered technical features and indicators
@@ -32,6 +35,19 @@ Three pieces, each runnable on its own or all together via `./run.sh`:
 3. **JSON summary** (`dukascopy_dashboard.summary`) — read-only wrapper that
    reports the latest price bar and regime state per instrument, each aged
    relative to now.
+
+![Silver price and regime timeline](assets/example_regime_timeline.png)
+
+Real output, not a mockup. Silver had a genuine overnight rally (65.7 → 69+)
+that the 2-state model — fit on the calmer period before it — had never
+seen. Two things are both true and both correct at once: the state label
+still says "calm" (it's the nearest known state to fall back to) *and*
+nearly every bar in that stretch is flagged `novel_regime_candidate` (the
+model is being honest that its nearest label doesn't actually fit well).
+That's the intended behavior, not a bug — a sustained run of novelty flags
+like this is the actual signal that something the model wasn't trained on
+is happening, which is a more useful and more honest answer than forcing a
+confident-sounding new label onto ~1 day of data.
 
 This is a personal data-engineering/exploration project, not investment
 advice or a trading signal generator — see "Known limitations" throughout
