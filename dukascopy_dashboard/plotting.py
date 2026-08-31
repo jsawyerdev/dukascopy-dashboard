@@ -35,7 +35,9 @@ def _robust_zscore(series: pd.Series) -> pd.Series:
     return (series - median) / iqr
 
 
-def plot_instrument(label: str, df: pd.DataFrame, output_dir: Path, show: bool = False) -> Path:
+def plot_instrument(
+    label: str, df: pd.DataFrame, output_dir: Path, show: bool = False
+) -> Path:
     """Render price + all features z-score normalized on one shared y-axis; save PNG."""
     data = df.dropna(subset=["close"]).copy()
 
@@ -49,7 +51,7 @@ def plot_instrument(label: str, df: pd.DataFrame, output_dir: Path, show: bool =
         zorder=len(OVERLAY_COLUMNS) + 1,
     )
 
-    for color, column in zip(FEATURE_PALETTE, OVERLAY_COLUMNS):
+    for color, column in zip(FEATURE_PALETTE, OVERLAY_COLUMNS, strict=True):
         if column not in data.columns:
             continue
         ax.plot(

@@ -55,18 +55,20 @@ def compute(df: pd.DataFrame, windows: FeatureWindows) -> pd.DataFrame:
     return and range are log ratios and are undefined for zero/negative prices.
     """
     df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
-    o, h, l, c = df["open"], df["high"], df["low"], df["close"]
+    o, h, low, c = df["open"], df["high"], df["low"], df["close"]
     prev_close = c.shift(1)
 
     out = df.copy()
     out["return"] = np.log(c / prev_close)
-    out["range"] = np.log(h / l)
+    out["range"] = np.log(h / low)
     out["body"] = (c - o).abs()
     # 0/0 (a flat bar, H==L==O==C) is a true NaN; only a non-zero body over a
     # zero range is a data anomaly, also normalized to NaN rather than +-inf.
-    out["body_range_ratio"] = (out["body"] / (h - l)).replace([np.inf, -np.inf], np.nan)
+    out["body_range_ratio"] = (out["body"] / (h - low)).replace(
+        [np.inf, -np.inf], np.nan
+    )
     out["upper_wick"] = h - pd.concat([o, c], axis=1).max(axis=1)
-    out["lower_wick"] = pd.concat([o, c], axis=1).min(axis=1) - l
+    out["lower_wick"] = pd.concat([o, c], axis=1).min(axis=1) - low
     out["gap"] = o - prev_close
     out["realised_vol"] = out["return"].rolling(windows.volatility).std()
 

@@ -91,8 +91,12 @@ def _vol_tier(mean_realised_vol: pd.Series) -> pd.Series:
     n = len(mean_realised_vol)
     if n <= 2:
         is_max = mean_realised_vol == mean_realised_vol.max()
-        return pd.Series(np.where(is_max, VOLATILE, CALM), index=mean_realised_vol.index)
-    tiers = pd.qcut(mean_realised_vol.rank(method="first"), q=3, labels=[CALM, NORMAL, VOLATILE])
+        return pd.Series(
+            np.where(is_max, VOLATILE, CALM), index=mean_realised_vol.index
+        )
+    tiers = pd.qcut(
+        mean_realised_vol.rank(method="first"), q=3, labels=[CALM, NORMAL, VOLATILE]
+    )
     return tiers.astype(str)
 
 
@@ -131,7 +135,9 @@ def _season_tag(day_of_year_sin: float, day_of_year_cos: float) -> str:
     return "winter" if month in {11, 12, 1, 2, 3} else "summer"
 
 
-def state_stats(matrix: pd.DataFrame, states: np.ndarray, n_states: int) -> pd.DataFrame:
+def state_stats(
+    matrix: pd.DataFrame, states: np.ndarray, n_states: int
+) -> pd.DataFrame:
     """Per-state mean of every model feature plus std/count of return,
     indexed by state id 0..n_states-1."""
     grouped = matrix.assign(state=states).groupby("state")

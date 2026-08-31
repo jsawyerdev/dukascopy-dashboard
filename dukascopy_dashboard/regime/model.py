@@ -10,6 +10,8 @@ plain KMeans/GMM.
 
 from __future__ import annotations
 
+from typing import Protocol, cast
+
 import numpy as np
 from hmmlearn.hmm import GaussianHMM
 from scipy.special import logsumexp
@@ -18,7 +20,9 @@ from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
 
-def chronological_split(X: np.ndarray, train_frac: float = 0.7) -> tuple[np.ndarray, np.ndarray]:
+def chronological_split(
+    X: np.ndarray, train_frac: float = 0.7
+) -> tuple[np.ndarray, np.ndarray]:
     """Split in time order (never randomly): a random split would leak a
     persistent regime's later bars into training and its earlier bars into
     validation, making held-out likelihood meaningless."""
@@ -27,6 +31,11 @@ def chronological_split(X: np.ndarray, train_frac: float = 0.7) -> tuple[np.ndar
 
 
 N_EM_RESTARTS = 5
+
+
+class StateGaussian(Protocol):
+    def logpdf(self, x: np.ndarray) -> np.ndarray:
+        """Return log density for each observation row."""
 
 
 def fit_hmm(
@@ -70,7 +79,7 @@ def fit_hmm(
     return best_model
 
 
-def _state_gaussian(model: GaussianHMM, state: int) -> multivariate_normal:
+def _state_gaussian(model: GaussianHMM, state: int) -> StateGaussian:
     mean = model.means_[state]
     cov_type = model.covariance_type
     if cov_type in ("full", "tied"):
@@ -84,15 +93,23 @@ def _state_gaussian(model: GaussianHMM, state: int) -> multivariate_normal:
         cov = np.eye(len(mean)) * model.covars_[state]
     else:
         raise ValueError(f"unsupported covariance_type: {cov_type}")
-    return multivariate_normal(mean=mean, cov=cov, allow_singular=True)
+    return cast(
+        StateGaussian,
+        multivariate_normal(mean=mean, cov=cov, allow_singular=True),
+    )
 
 
-def _emission_log_density_matrix(model: GaussianHMM, X_scaled: np.ndarray) -> np.ndarray:
+def _emission_log_density_matrix(
+    model: GaussianHMM, X_scaled: np.ndarray
+) -> np.ndarray:
     """(T, n_states) log-density of every row under EVERY state's Gaussian
     (not just the state it's eventually assigned) -- the input the forward
     algorithm needs."""
     return np.column_stack(
-        [_state_gaussian(model, state).logpdf(X_scaled) for state in range(model.n_components)]
+        [
+            _state_gaussian(model, state).logpdf(X_scaled)
+            for state in range(model.n_components)
+        ]
     )
 
 
@@ -116,12 +133,17 @@ def filtered_state_probs(model: GaussianHMM, X_scaled: np.ndarray) -> np.ndarray
     log_alpha[0] = log_startprob + log_emission[0]
     log_alpha[0] -= logsumexp(log_alpha[0])
     for t in range(1, n_steps):
-        log_alpha[t] = logsumexp(log_alpha[t - 1][:, None] + log_transmat, axis=0) + log_emission[t]
+        log_alpha[t] = (
+            logsumexp(log_alpha[t - 1][:, None] + log_transmat, axis=0)
+            + log_emission[t]
+        )
         log_alpha[t] -= logsumexp(log_alpha[t])
     return np.exp(log_alpha)
 
 
-def emission_neg_log_density(model: GaussianHMM, X_scaled: np.ndarray, states: np.ndarray) -> np.ndarray:
+def emission_neg_log_density(
+    model: GaussianHMM, X_scaled: np.ndarray, states: np.ndarray
+) -> np.ndarray:
     """Negative log-density of each row under its assigned state's fitted
     Gaussian. High values mean "this bar looks unlike anything the model
     considers typical for the state it was nonetheless forced into" -- the
@@ -150,7 +172,9 @@ class RegimeModel:
         self.novelty_threshold = novelty_threshold
         self.n_states = n_states
 
-    def predict(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def predict(
+        self, X: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Return (smoothed_state, filtered_state, emission_neg_log_density,
         is_novel_candidate) per row. smoothed_state is the usual Viterbi
         decode (uses the whole sequence, past and future -- what a

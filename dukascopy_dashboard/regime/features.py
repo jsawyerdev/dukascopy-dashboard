@@ -30,14 +30,19 @@ CALENDAR_COLUMNS = ["day_of_year_sin", "day_of_year_cos"]
 # diminishing signal past lag 2.
 RETURN_LAG_COLUMNS = ["return_lag1", "return_lag2"]
 
-MODEL_COLUMNS = FEATURE_COLUMNS + INDICATOR_COLUMNS + CALENDAR_COLUMNS + RETURN_LAG_COLUMNS
+MODEL_COLUMNS = (
+    FEATURE_COLUMNS + INDICATOR_COLUMNS + CALENDAR_COLUMNS + RETURN_LAG_COLUMNS
+)
 
 
 def build_matrix(df: pd.DataFrame) -> pd.DataFrame:
     """Return df's feature/indicator/calendar/lag columns, warm-up rows dropped."""
     out = df.copy()
-    day_of_year = out.index.dayofyear.to_numpy(dtype=float)
-    year_length = np.where(out.index.is_leap_year, 366.0, 365.0)
+    if not isinstance(out.index, pd.DatetimeIndex):
+        raise TypeError("regime feature matrix requires a DatetimeIndex")
+    index = out.index
+    day_of_year = index.dayofyear.to_numpy(dtype=float)
+    year_length = np.where(index.is_leap_year, 366.0, 365.0)
     angle = 2 * np.pi * day_of_year / year_length
     out["day_of_year_sin"] = np.sin(angle)
     out["day_of_year_cos"] = np.cos(angle)

@@ -35,7 +35,7 @@ INDICATOR_COLUMNS = [
 def _rolling_hurst(close: pd.Series, window: int) -> pd.Series:
     def safe_hurst(values: pd.Series) -> float:
         try:
-            return nolds.hurst_rs(values.to_numpy())
+            return float(nolds.hurst_rs(values.to_numpy()))
         except (ValueError, ZeroDivisionError, FloatingPointError):
             return float("nan")
 
@@ -47,7 +47,9 @@ def compute(df: pd.DataFrame, windows: FeatureWindows) -> pd.DataFrame:
     out = df.copy()
     high, low, close = df["high"], df["low"], df["close"]
 
-    fisher = pta.fisher(high, low, length=windows.fisher_length, signal=windows.fisher_signal)
+    fisher = pta.fisher(
+        high, low, length=windows.fisher_length, signal=windows.fisher_signal
+    )
     out["fisher"] = fisher.iloc[:, 0]
     out["fisher_signal"] = fisher.iloc[:, 1]
 
@@ -55,7 +57,9 @@ def compute(df: pd.DataFrame, windows: FeatureWindows) -> pd.DataFrame:
     out["vortex_plus"] = vortex.iloc[:, 0]
     out["vortex_minus"] = vortex.iloc[:, 1]
 
-    out["mass_index"] = pta.massi(high, low, fast=windows.massi_fast, slow=windows.massi_slow)
+    out["mass_index"] = pta.massi(
+        high, low, fast=windows.massi_fast, slow=windows.massi_slow
+    )
 
     roc1, roc2, roc3, roc4 = windows.kst_roc
     sma1, sma2, sma3, sma4 = windows.kst_sma

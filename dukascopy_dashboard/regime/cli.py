@@ -54,10 +54,14 @@ def main() -> None:
     args = parse_args()
     configure_logging(args.verbose)
 
-    labels_arg = [label.strip() for label in args.instruments.split(",") if label.strip()]
+    labels_arg = [
+        label.strip() for label in args.instruments.split(",") if label.strip()
+    ]
     unknown = [label for label in labels_arg if label not in INSTRUMENTS]
     if unknown:
-        raise SystemExit(f"unknown instrument(s) {unknown}; choose from {list(INSTRUMENTS)}")
+        raise SystemExit(
+            f"unknown instrument(s) {unknown}; choose from {list(INSTRUMENTS)}"
+        )
 
     windows = FeatureWindows()
     for instrument in labels_arg:

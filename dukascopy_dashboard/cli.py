@@ -37,7 +37,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--window-atr", type=int, default=14)
     parser.add_argument("--window-autocorr", type=int, default=30)
     parser.add_argument("--autocorr-lag", type=int, default=1)
-    parser.add_argument("--show", action="store_true", help="Display each figure interactively.")
+    parser.add_argument(
+        "--show", action="store_true", help="Display each figure interactively."
+    )
     parser.add_argument("--verbose", action="store_true")
     return parser.parse_args()
 
@@ -49,7 +51,9 @@ def main() -> None:
     labels = [label.strip() for label in args.instruments.split(",") if label.strip()]
     unknown = [label for label in labels if label not in INSTRUMENTS]
     if unknown:
-        raise SystemExit(f"unknown instrument(s) {unknown}; choose from {list(INSTRUMENTS)}")
+        raise SystemExit(
+            f"unknown instrument(s) {unknown}; choose from {list(INSTRUMENTS)}"
+        )
 
     windows = FeatureWindows(
         volatility=args.window_vol,
@@ -62,7 +66,9 @@ def main() -> None:
 
     for label in labels:
         instrument = INSTRUMENTS[label]
-        history = fetcher.update_instrument(args.data_dir, label, instrument, args.lookback_hours)
+        history = fetcher.update_instrument(
+            args.data_dir, label, instrument, args.lookback_hours
+        )
         if history.empty:
             logger.warning("%s: no data available, skipping plot", label)
             continue

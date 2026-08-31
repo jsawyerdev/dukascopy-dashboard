@@ -44,7 +44,9 @@ def _human_age(seconds: float) -> str:
     return f"{sec}s ago"
 
 
-def _price_snapshot(data_dir: Path, instrument: str, now: datetime) -> dict[str, Any] | None:
+def _price_snapshot(
+    data_dir: Path, instrument: str, now: datetime
+) -> dict[str, Any] | None:
     """Latest persisted 1-minute bar, or None if nothing has been fetched yet."""
     history = storage.load(data_dir, instrument)
     if history.empty:
@@ -64,7 +66,9 @@ def _price_snapshot(data_dir: Path, instrument: str, now: datetime) -> dict[str,
     }
 
 
-def _regime_snapshot(output_dir: Path, instrument: str, now: datetime) -> dict[str, Any] | None:
+def _regime_snapshot(
+    output_dir: Path, instrument: str, now: datetime
+) -> dict[str, Any] | None:
     """Latest regime row plus the fitted model's metadata, or None if the
     regime CLI hasn't been run for this instrument yet."""
     csv_path = output_dir / f"{instrument}_regimes.csv"

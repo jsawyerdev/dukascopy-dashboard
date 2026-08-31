@@ -39,7 +39,9 @@ MAX_LATENCY_SEARCH_BARS = 50
 DEFAULT_RESAMPLE_RULE = None
 
 
-def _detection_latency_bars(smoothed_states: np.ndarray, filtered_states: np.ndarray) -> float:
+def _detection_latency_bars(
+    smoothed_states: np.ndarray, filtered_states: np.ndarray
+) -> float:
     """Median number of bars between a (hindsight-smoothed) regime transition
     and the first bar at which the causal/filtered decode -- which only sees
     data up to that bar, like a live system would -- agrees with it. This is
@@ -111,7 +113,9 @@ def run(
     )
     n_states, covariance_type = best["n_states"], best["covariance_type"]
 
-    regime_model = fit_final(X, n_states, covariance_type, seed=seed, train_frac=train_frac)
+    regime_model = fit_final(
+        X, n_states, covariance_type, seed=seed, train_frac=train_frac
+    )
     smoothed_states, filtered_states, nld, is_novel = regime_model.predict(X)
 
     X_train, _ = chronological_split(X, train_frac)
@@ -156,7 +160,8 @@ def run(
     meta_path = output_dir / f"{instrument}_regime_meta.json"
     meta_path.write_text(json.dumps(meta, indent=2))
     logger.info(
-        "%s: n_states=%d covariance_type=%s | labels=%s | holdout novel-candidate bars: %d/%d (%.1f%%) "
+        "%s: n_states=%d covariance_type=%s | labels=%s | "
+        "holdout novel-candidate bars: %d/%d (%.1f%%) "
         "| median detection latency: %.1f bars",
         instrument,
         n_states,

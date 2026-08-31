@@ -34,11 +34,24 @@ def plot_regime_timeline(
     """regimes must have columns: label, novel_regime_candidate, split; indexed
     like price. Renders price on top and a colored regime-state strip below,
     with the most recent bar's label called out."""
-    ordered_labels = list(dict.fromkeys(regimes["label"]))  # first-appearance order, stable per run
-    palette = dict(zip(ordered_labels, sns.color_palette("tab10", n_colors=len(ordered_labels))))
+    ordered_labels = list(
+        dict.fromkeys(regimes["label"])
+    )  # first-appearance order, stable per run
+    palette = dict(
+        zip(
+            ordered_labels,
+            sns.color_palette("tab10", n_colors=len(ordered_labels)),
+            strict=True,
+        )
+    )
 
     fig, (ax_price, ax_regime) = plt.subplots(
-        2, 1, figsize=(16, 8), sharex=True, height_ratios=[3, 1], gridspec_kw={"hspace": 0.06}
+        2,
+        1,
+        figsize=(16, 8),
+        sharex=True,
+        height_ratios=[3, 1],
+        gridspec_kw={"hspace": 0.06},
     )
 
     ax_price.plot(price.index, price.values, color=PRICE_COLOR, linewidth=1.4)
@@ -73,7 +86,9 @@ def plot_regime_timeline(
     holdout_start = regimes.index[regimes["split"] == "holdout"].min()
     if pd.notna(holdout_start):
         for ax in (ax_price, ax_regime):
-            ax.axvline(holdout_start, color="gray", linestyle="--", linewidth=1, alpha=0.7)
+            ax.axvline(
+                holdout_start, color="gray", linestyle="--", linewidth=1, alpha=0.7
+            )
         ax_price.text(
             holdout_start,
             ax_price.get_ylim()[1],

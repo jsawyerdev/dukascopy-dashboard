@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -42,22 +43,26 @@ MIN_SAMPLES_PER_DIM = 5
 BAD_SCORE = 1.0e6
 
 
-def _build_objective(X: np.ndarray, train_frac: float):
+def _build_objective(
+    X: np.ndarray, train_frac: float
+) -> Callable[[Configuration, int], float]:
     X_train, X_val = chronological_split(X, train_frac)
     n_features = X_train.shape[1]
     scaler = StandardScaler().fit(X_train)
     X_train_scaled = scaler.transform(X_train)
     X_val_scaled = scaler.transform(X_val)
 
-    def objective(config: dict[str, Any], seed: int = 0) -> float:
-        n_states = config["n_states"]
-        covariance_type = config["covariance_type"]
+    def objective(config: Configuration, seed: int = 0) -> float:
+        n_states = int(config["n_states"])
+        covariance_type = str(config["covariance_type"])
         try:
             model = fit_hmm(X_train_scaled, n_states, covariance_type, seed=seed)
         except (ValueError, np.linalg.LinAlgError):
             return BAD_SCORE
 
-        occupancy_counts = np.bincount(model.predict(X_train_scaled), minlength=n_states)
+        occupancy_counts = np.bincount(
+            model.predict(X_train_scaled), minlength=n_states
+        )
         occupancy_fraction = occupancy_counts / len(X_train_scaled)
         shortfall = MIN_STATE_OCCUPANCY - occupancy_fraction.min()
         if shortfall > 0:
@@ -66,16 +71,22 @@ def _build_objective(X: np.ndarray, train_frac: float):
         # "full" needs every state's own sample count above the threshold;
         # "tied" pools one covariance across all states, so the training set
         # total is the relevant count instead.
-        if covariance_type == "full" and occupancy_counts.min() < MIN_SAMPLES_PER_DIM * n_features:
+        if (
+            covariance_type == "full"
+            and occupancy_counts.min() < MIN_SAMPLES_PER_DIM * n_features
+        ):
             return BAD_SCORE
-        if covariance_type == "tied" and len(X_train_scaled) < MIN_SAMPLES_PER_DIM * n_features:
+        if (
+            covariance_type == "tied"
+            and len(X_train_scaled) < MIN_SAMPLES_PER_DIM * n_features
+        ):
             return BAD_SCORE
 
         try:
-            val_log_likelihood = model.score(X_val_scaled) / len(X_val_scaled)
+            val_log_likelihood = float(model.score(X_val_scaled)) / len(X_val_scaled)
         except (ValueError, np.linalg.LinAlgError):
             return BAD_SCORE
-        return -val_log_likelihood
+        return float(-val_log_likelihood)
 
     return objective
 
@@ -146,6 +157,10 @@ def search(
             scenario, objective, initial_design=initial_design, overwrite=True
         )
         best_config = facade.optimize()
-    best = dict(best_config)
+    selected_config = best_config[0] if isinstance(best_config, list) else best_config
+    best = {
+        "n_states": selected_config["n_states"],
+        "covariance_type": selected_config["covariance_type"],
+    }
     logger.info("%s: SMAC3 selected %s", instrument, best)
     return best

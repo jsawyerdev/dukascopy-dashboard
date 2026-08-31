@@ -32,7 +32,9 @@ def update_instrument(
     # most recent bars after they first appear, so a hard cutoff would freeze in
     # a stale/partial value for them.
     overlap = pd.Timedelta(minutes=5)
-    fetch_start = existing.index.max() - overlap if not existing.empty else lookback_start
+    fetch_start = (
+        existing.index.max() - overlap if not existing.empty else lookback_start
+    )
 
     if fetch_start >= now:
         logger.info("%s: already up to date (last bar %s)", label, existing.index.max())

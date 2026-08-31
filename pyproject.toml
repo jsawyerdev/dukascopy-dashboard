@@ -1,35 +1,112 @@
 [project]
-name = "dukascopy-dashboard"
+name = "commodity-market-research"
 version = "0.1.0"
-description = "24h Dukascopy OHLC feature dashboard, regime detector, and JSON summary for gold, silver, oil and natural gas"
+description = "Open-source Python research toolkit for commodity market data, regime detection, market-profile analysis, and signal backtests."
 readme = "README.md"
 license = "MIT"
-authors = [{ name = "James Sawyer" }]
+authors = [{ name = "James Sawyer", email = "james@jamessawyer.co.uk" }]
 requires-python = ">=3.13,<3.14"
+keywords = [
+    "backtesting",
+    "commodities",
+    "dukascopy",
+    "market-profile",
+    "python",
+    "quantitative-research",
+    "regime-detection",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
 dependencies = [
+    "configspace>=1.2.2",
     "dukascopy-python>=4.0.1",
-    "pandas>=2.2",
-    "numpy>=2.0",
-    "matplotlib>=3.9",
-    "seaborn>=0.13",
-    "pyarrow>=17.0",
-    "pandas-ta-classic>=0.6.52",
-    "nolds>=0.6.3",
     "hmmlearn>=0.3.3",
+    "matplotlib>=3.10",
+    "nolds>=0.6.3",
+    "numpy>=2.4",
+    "pandas>=2.2",
+    "pandas-ta-classic>=0.6.52",
+    "pyarrow>=17.0",
+    "requests>=2.34",
+    "rich>=13.9",
+    "scipy>=1.14",
+    "seaborn>=0.13",
     # smac's random-forest surrogate imports private sklearn.tree/sklearn.utils
     # APIs that scikit-learn>=1.9 removed; >=1.6.1 is smac's own floor.
-    "scikit-learn>=1.6.1,<1.9",
+    "scikit-learn>=1.8,<1.9",
     "smac>=2.4.0",
-    "configspace>=1.2.2",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "black>=24.10",
+    "mypy>=1.13",
+    "pandas-stubs>=2.2",
+    "pytest>=8.4",
+    "ruff>=0.16",
+    "scipy-stubs>=1.14",
+]
+
+[project.scripts]
+botf-signal = "commodity_feature_backtest.botf_signal:main"
+bloomberg-terminal-analysis = "bloomberg_terminal_analysis.cli:main"
+bloomberg-terminal-backtest = "bloomberg_terminal_analysis.backtest:main"
+commodity-feature-backtest = "commodity_feature_backtest.cli:main"
+dukascopy-dashboard = "dukascopy_dashboard.cli:main"
+dukascopy-regime = "dukascopy_dashboard.regime.cli:main"
+dukascopy-summary = "dukascopy_dashboard.summary:main"
+forecast-research = "commodity_feature_backtest.forecast_research:main"
+horizon-feature-research = "commodity_feature_backtest.horizon_research:main"
+kalman-slope-research = "commodity_feature_backtest.kalman_research:main"
+ordinal-research = "commodity_feature_backtest.ordinal_research:main"
+walk-forward-research = "commodity_feature_backtest.walk_forward_research:main"
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
 [tool.setuptools.packages.find]
-include = ["dukascopy_dashboard*"]
+include = [
+    "bloomberg_terminal_analysis*",
+    "commodity_feature_backtest*",
+    "dukascopy_dashboard*",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py313"
 
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
 [tool.black]
 line-length = 88
 target-version = ["py313"]
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = "dukascopy_python.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "hmmlearn.*",
+    "nolds",
+    "pandas_ta_classic",
+    "seaborn",
+    "sklearn.*",
+    "threadpoolctl",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

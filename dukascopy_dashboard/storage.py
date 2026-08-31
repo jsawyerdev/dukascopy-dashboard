@@ -62,9 +62,19 @@ def resample_ohlc(df: pd.DataFrame, rule: str) -> pd.DataFrame:
     """
     if df.empty:
         return df
-    return df.resample(rule).agg(
-        {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}
-    ).dropna(subset=["open", "high", "low", "close"])
+    return (
+        df.resample(rule)
+        .agg(
+            {
+                "open": "first",
+                "high": "max",
+                "low": "min",
+                "close": "last",
+                "volume": "sum",
+            }
+        )
+        .dropna(subset=["open", "high", "low", "close"])
+    )
 
 
 def merge(existing: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
